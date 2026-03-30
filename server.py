@@ -1,11 +1,17 @@
 from flask import Flask, request, jsonify
 import google.generativeai as genai
 import json
+import os
 
 app = Flask(__name__)
 
-# 🔐 YOUR API KEY (ONLY HERE)
-genai.configure(api_key="AIzaSyARzemMTlBq4vDfOwnOPqGjD9S7cW42k_0")
+# 🔐 Secure API key
+API_KEY = os.environ.get("API_KEY")
+
+if not API_KEY:
+    raise ValueError("API_KEY not set in environment")
+
+genai.configure(api_key=API_KEY)
 
 SYSTEM_INSTRUCTION = """
 You are a world-class Kali Linux and cybersecurity expert. 
@@ -36,12 +42,10 @@ def ai():
             generation_config={"response_mime_type": "application/json"}
         )
 
-        # DEBUG (optional)
         print("RAW:", response.text)
 
         result = json.loads(response.text)
 
-        # safety fallback
         if "command" not in result or not result["command"]:
             return jsonify({
                 "command": "echo 'No valid command generated'",
